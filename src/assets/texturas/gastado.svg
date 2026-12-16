@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="900" viewBox="0 0 900 900">
+<filter id="t" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+<feTurbulence type="fractalNoise" baseFrequency="0.0045" numOctaves="6" seed="21" stitchTiles="stitch" result="m"/>
+<feColorMatrix in="m" values="5.2 0.0 0.0 0.0 -2.100  5.2 0.0 0.0 0.0 -2.100  5.2 0.0 0.0 0.0 -2.100  0 0 0 0 1" result="manchas"/>
+<feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="3" seed="5" stitchTiles="stitch" result="p"/>
+<feColorMatrix in="p" values="2.4 0.0 0.0 0.0 -0.700  2.4 0.0 0.0 0.0 -0.700  2.4 0.0 0.0 0.0 -0.700  0 0 0 0 1" result="poros"/>
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="9" stitchTiles="stitch" result="g"/>
+<feColorMatrix in="g" values="2.8 0.0 0.0 0.0 -0.900  2.8 0.0 0.0 0.0 -0.900  2.8 0.0 0.0 0.0 -0.900  0 0 0 0 1" result="grano"/>
+<feComposite in="manchas" in2="poros" operator="arithmetic" k2="0.7" k3="0.3" result="mp"/>
+<feComposite in="mp" in2="grano" operator="arithmetic" k2="0.7" k3="0.3"/>
+</filter>
+<rect width="100%" height="100%" filter="url(#t)"/>
+</svg>
