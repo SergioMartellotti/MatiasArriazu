@@ -6,15 +6,17 @@ import { proyectos } from '../datos/proyectos.js';
 import { discos } from '../datos/discos.js';
 import { buscarVideo, miniatura, videos } from '../datos/videos.js';
 import { enlace } from '../ruta.js';
-import { foto, Tapa } from './comun.jsx';
+import { fotoWebp, Tapa } from './comun.jsx';
 
 const diapositivas = [
   {
     id: 'portada',
     tipo: 'foto',
-    imagen: foto('portada-youtube.jpg'),
+    foto: fotoWebp('portada-youtube'),
+    // En el celular parado va un recorte vertical de la misma foto, centrado en la cara.
+    fotoMovil: fotoWebp('portada-youtube-movil'),
     posicion: '50% 35%',
-    posicionMovil: '38% 30%',
+    posicionMovil: '50% 30%',
     titulo: 'Matías Arriazu',
     texto: 'Guitarrista de ocho cuerdas, compositor y arreglador. Del folklore del litoral al jazz, con la improvisación como lugar de encuentro.',
     botones: [
@@ -37,7 +39,7 @@ const diapositivas = [
   {
     id: 'malena-azul',
     tipo: 'retrato',
-    imagen: foto('duo-malena-azul.jpg'),
+    foto: fotoWebp('duo-malena-azul'),
     alt: 'Malena Azul y Matías Arriazu sentados en el umbral de una puerta pintada, cada uno con su instrumento.',
     posicion: '50% 53%',
     posicionMovil: '50% 46%',
@@ -72,7 +74,7 @@ export default function Inicio() {
 
       <section className="franja franja-papel presentacion">
         <div className="presentacion-foto">
-          <img src={foto('retrato-pared-verde.jpg')} alt="Matías Arriazu de pie junto a una pared de molduras verdes, con su guitarra de ocho cuerdas apoyada al lado." loading="lazy" />
+          <img {...fotoWebp('retrato-pared-verde')} sizes="(max-width: 860px) 100vw, 42vw" alt="Matías Arriazu de pie junto a una pared de molduras verdes, con su guitarra de ocho cuerdas apoyada al lado." loading="lazy" />
         </div>
         <div className="presentacion-texto">
           <h2>Nació en Formosa y toca la guitarra de ocho cuerdas</h2>

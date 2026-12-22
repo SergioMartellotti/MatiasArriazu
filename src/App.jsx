@@ -9,6 +9,7 @@ import Inicio from './paginas/Inicio.jsx';
 import Biografia from './paginas/Biografia.jsx';
 import Cursos from './paginas/Cursos.jsx';
 import Contacto from './paginas/Contacto.jsx';
+import NoEncontrada from './paginas/NoEncontrada.jsx';
 import { Agenda, Discos, Proyectos, Videos } from './paginas/Secciones.jsx';
 
 const vistas = {
@@ -24,9 +25,10 @@ const vistas = {
 
 export default function App() {
   const { pagina, sub, params } = useRuta();
-  const existe = pagina in vistas;
-  const actual = existe ? pagina : '';
-  const Vista = vistas[actual];
+  // hasOwn y no «in»: con «in», una dirección como #/constructor encontraba algo del objeto.
+  const existe = Object.hasOwn(vistas, pagina);
+  const actual = existe ? pagina : 'no-encontrada';
+  const Vista = existe ? vistas[pagina] : NoEncontrada;
   const principal = useRef(null);
   const primeraCarga = useRef(true);
   const { opciones, elegir, reiniciar } = useOpciones();
@@ -35,7 +37,7 @@ export default function App() {
 
   // Al cambiar de página: arriba de todo, título de la pestaña y foco en el contenido.
   useEffect(() => {
-    const nombre = paginas.find((p) => p.id === actual)?.nombre;
+    const nombre = existe ? paginas.find((p) => p.id === actual)?.nombre : 'Página no encontrada';
     document.title = actual ? `${nombre} · Matías Arriazu` : 'Matías Arriazu · guitarra de 8 cuerdas';
     if (primeraCarga.current) {
       primeraCarga.current = false;
@@ -43,7 +45,7 @@ export default function App() {
     }
     if (!sub) window.scrollTo(0, 0);
     principal.current?.focus({ preventScroll: true });
-  }, [actual, sub]);
+  }, [actual, existe, sub]);
 
   return (
     <>
@@ -55,7 +57,7 @@ export default function App() {
         <Vista key={claveVista} params={params} sub={sub} />
       </main>
       <Pie />
-      <MenuInferior actual={actual} />
+      <MenuInferior actual={existe ? actual : null} />
       {MOSTRAR_OPCIONES && <Opciones opciones={opciones} elegir={elegir} reiniciar={reiniciar} />}
     </>
   );

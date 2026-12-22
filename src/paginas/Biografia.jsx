@@ -4,7 +4,7 @@ import { Cabecera } from '../componentes/Marco.jsx';
 import { entrevista } from '../datos/sitio.js';
 import { escenarios } from '../datos/proyectos.js';
 import { enlace } from '../ruta.js';
-import { foto } from './comun.jsx';
+import { fotoWebp } from './comun.jsx';
 
 const breve =
   'Matías Arriazu nació en Formosa. Es guitarrista, compositor y arreglador, y uno de los referentes actuales de la guitarra de ocho cuerdas. Compartió escenario con Mercedes Sosa, Liliana Herrero, Teresa Parodi, Juan Falú y Yamandu Costa. Grabó Peteî po (2016), De dos argentinos con Ernesto Snajer y Caçador de infância con Grazie Wirtti, dirigido por Egberto Gismonti para Carmo y ECM. Hoy toca a dúo con Malena Azul y enseña armonía e improvisación.';
@@ -23,7 +23,7 @@ export default function Biografia() {
 
   return (
     <>
-      <Cabecera titulo="Biografía" bajada="Guitarrista de ocho cuerdas, compositor y arreglador." foto={foto('retrato-pared-verde.jpg')} />
+      <Cabecera titulo="Biografía" bajada="Guitarrista de ocho cuerdas, compositor y arreglador." foto={fotoWebp('retrato-pared-verde')} />
 
       <section className="franja franja-papel">
         <div className="contenedor bio">

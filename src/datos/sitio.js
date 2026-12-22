@@ -20,7 +20,8 @@ export const entrevista = {
   url: 'https://www.xn--eepora-vwa.com.ar/2025/02/matias-arriazu-el-lenguaje-de-la-musica.html',
 };
 
-// Páginas del menú inferior. `corto` es el nombre en el teléfono.
+// Páginas del menú inferior. Las que tienen `movil: true` tienen botón propio en el teléfono;
+// las demás quedan en «Más».
 export const paginas = [
   { id: '', nombre: 'Inicio', icono: 'inicio', movil: true },
   { id: 'biografia', nombre: 'Biografía', icono: 'persona' },

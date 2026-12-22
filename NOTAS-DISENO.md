@@ -50,9 +50,14 @@ El sitio parte de ahí en lugar de inventar otra:
 6. **Discos:** Peteî po, Caçador de infância, De dos argentinos, Estampas argentinas, y abajo «Participó en»: una
    lista corta, sin tapas, con los discos de otros músicos (datos de Discogs: Liliana Herrero, Carlos Aguirre,
    Teresa Parodi, Grazie Wirtti, Raphael Gimenes, LiberTango, tributo a Os Mutantes).
-7. **Cursos:** los tres episodios de Armonía en casa, el curso de armonía e improvisación, el de rearmonización
-   (próximamente), el libro y los e-books, y las microclases (en el celular, solo dos).
-8. **Contacto:** formulario que arma un correo según el motivo (contrataciones, cursos, material, prensa).
+7. **Cursos:** los tres episodios de Armonía en casa, los dos cursos lado a lado (armonía e improvisación, y
+   rearmonización, próximamente), el libro y los e-books como franja ocre a lo ancho, y las microclases (en el
+   celular, solo dos). Antes eran tres tarjetas iguales y la del libro quedaba con un hueco en el medio.
+8. **Contacto:** formulario que arma un correo según el motivo (contrataciones, cursos, material, prensa). Revisa
+   nombre, correo (con formato válido) y mensaje, marca el error al lado de cada campo y lleva el foco al primero.
+   Mientras falte el correo de Matías, un aviso arriba lo dice.
+9. **Página no encontrada:** una dirección que no existe (un enlace viejo o mal copiado) muestra un aviso y la lista
+   de secciones, en vez de mostrar el inicio sin explicar nada.
 
 ## Textura del ocre y animación
 
@@ -68,8 +73,24 @@ El sitio parte de ahí en lugar de inventar otra:
 - `src/datos/agenda.js`: fechas. **Las próximas son de ejemplo** (`ejemplo: true`): el sitio lo avisa en la agenda.
 - `src/datos/videos.js`: videos (una línea por video).
 - `src/datos/proyectos.js`, `discos.js` (también `participaciones`), `cursos.js`, `sitio.js`: el resto del contenido.
-- Fotos en `public/img/`: `portada-youtube.jpg` (la portada de su canal), `retrato-pared-verde.jpg`
-  (la foto del Palacio Libertad) y `duo-malena-azul.jpg` (el dúo, para el carrusel).
+- Fotos en `public/img/`, en webp y en varios anchos: `portada-youtube-*` (la portada de su canal; en el celular
+  parado va `portada-youtube-movil-*`, un recorte vertical centrado en la cara), `retrato-pared-verde-*` (la foto del
+  Palacio Libertad) y `duo-malena-azul-*` (el dúo, para el carrusel). Los originales en jpg están en
+  `material/fotos-originales/` (no se suben). Para cambiar una foto: reemplazar el original, volver a generar los
+  webp con esos mismos anchos (están en `fotoWebp`, `src/paginas/comun.jsx`) y, si es la portada, revisar la
+  precarga de `index.html`.
+- `public/img/compartir.jpg` (1200 × 630): la imagen que aparece al compartir el enlace en WhatsApp o redes.
+- `index.html`: título, descripción, etiquetas para compartir y datos para buscadores (JSON-LD de Matías). La
+  dirección publicada está escrita ahí (`sergiomartellotti.github.io/MatiasArriazu/`): con dominio propio, cambiarla.
+
+## Rendimiento y accesibilidad
+
+- Fotos del inicio: unos 280 KB en compu y 170 KB en el celular (antes, 900 KB en jpg). La portada se precarga desde
+  `index.html` con las mismas medidas que usa el carrusel, para que aparezca apenas abre la página.
+- Contraste revisado en todas las páginas (texto chico 4,5:1, títulos 3:1). El ocre hondo se oscureció un poco
+  (`#a06c18`) porque los números de los cursos en la agenda no llegaban.
+- Orden del foco con teclado revisado; el menú «Más» del teléfono es un `nav` y se cierra con Escape.
+- Al imprimir, se ve todo el contenido (sin la animación de aparecer ni el menú fijo).
 
 ## Falta de Matías
 
@@ -77,8 +98,11 @@ El sitio parte de ahí en lugar de inventar otra:
 - Correo para el formulario (`sitio.js`; mientras esté vacío, el formulario manda a Instagram) y, si quiere, WhatsApp.
 - Detalles de los cursos: modalidad, días, duración, aranceles; fecha del curso de rearmonización.
 - Títulos, formato y precio del libro de armonía y los e-books.
-- Tapas de los discos en alta (hoy salen de YouTube), años y sellos; confirmar créditos de Peteî po.
-- Más fotos propias con crédito del fotógrafo (hoy hay dos, de la misma sesión).
+- Tapas de los discos en alta (hoy salen de YouTube; en Caçador de infância el video corta los nombres de abajo de
+  la tapa), años y sellos; confirmar créditos de Peteî po.
+- Más fotos propias con crédito del fotógrafo. **Falta el autor y el permiso de las tres fotos que usa el sitio**
+  (portada del canal, retrato en el Palacio Libertad y la del dúo con Malena Azul): preguntarle a Matías quién las
+  sacó y si se pueden usar, para poner el crédito.
 - Confirmar datos de la biografía: el primer disco con Grazie Wirtti (producción de Yamandu Costa) y el de Gismonti
   (Caçador de infância) aparecen mezclados en la nota de Formosa.
 - Completar «Participó en» (la lista de Discogs es parcial) y confirmar el año de Tangos hermanos.

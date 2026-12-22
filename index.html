@@ -6,14 +6,64 @@
     <title>Matías Arriazu · guitarra de 8 cuerdas</title>
     <meta name="description" content="Matías Arriazu, guitarrista de ocho cuerdas, compositor y arreglador nacido en Formosa. Folklore argentino, jazz y música brasileña. Agenda, videos, discos, proyectos y cursos de armonía." />
     <meta name="theme-color" content="#10232b" />
+    <!-- Dirección publicada. Con dominio propio, cambiarla acá, en og:url y en og:image. -->
+    <link rel="canonical" href="https://sergiomartellotti.github.io/MatiasArriazu/" />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Matías Arriazu" />
     <meta property="og:title" content="Matías Arriazu · guitarra de 8 cuerdas" />
     <meta property="og:description" content="Guitarrista, compositor y arreglador. Folklore argentino, jazz y música brasileña. Agenda, videos y cursos de armonía." />
     <meta property="og:locale" content="es_AR" />
+    <meta property="og:url" content="https://sergiomartellotti.github.io/MatiasArriazu/" />
+    <meta property="og:image" content="https://sergiomartellotti.github.io/MatiasArriazu/img/compartir.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Matías Arriazu de perfil, con el clavijero de su guitarra de ocho cuerdas." />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <!-- La foto de la portada se pide junto con la página. Las medidas tienen que coincidir con Carrusel.jsx. -->
+    <link
+      rel="preload"
+      as="image"
+      type="image/webp"
+      href="%BASE_URL%img/portada-youtube-movil-1170.webp"
+      imagesrcset="%BASE_URL%img/portada-youtube-movil-720.webp 720w, %BASE_URL%img/portada-youtube-movil-1170.webp 1170w"
+      imagesizes="100vw"
+      media="(max-width: 860px) and (orientation: portrait)"
+      fetchpriority="high"
+    />
+    <link
+      rel="preload"
+      as="image"
+      type="image/webp"
+      href="%BASE_URL%img/portada-youtube-2400.webp"
+      imagesrcset="%BASE_URL%img/portada-youtube-960.webp 960w, %BASE_URL%img/portada-youtube-1600.webp 1600w, %BASE_URL%img/portada-youtube-2400.webp 2400w"
+      imagesizes="100vw"
+      media="not all and (max-width: 860px) and (orientation: portrait)"
+      fetchpriority="high"
+    />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Matías Arriazu",
+        "jobTitle": "Guitarrista, compositor y arreglador",
+        "description": "Guitarrista de ocho cuerdas, compositor y arreglador nacido en Formosa, Argentina.",
+        "birthPlace": { "@type": "Place", "name": "Formosa, Argentina" },
+        "url": "https://sergiomartellotti.github.io/MatiasArriazu/",
+        "image": "https://sergiomartellotti.github.io/MatiasArriazu/img/compartir.jpg",
+        "sameAs": ["https://www.youtube.com/@matiasarriazu", "https://www.instagram.com/matias.arriazu/"]
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <p style="padding: 24px; font-family: sans-serif">
+        Para ver el sitio de Matías Arriazu hace falta activar JavaScript. Sus videos están en
+        <a href="https://www.youtube.com/@matiasarriazu">YouTube</a> y sus novedades en
+        <a href="https://www.instagram.com/matias.arriazu/">Instagram</a>.
+      </p>
+    </noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

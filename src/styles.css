@@ -9,7 +9,7 @@
   --petroleo: #1b4e5f;
   --ocre: #e9ad45;
   --ocre-claro: #f4c46c;
-  --ocre-hondo: #b57d1f;
+  --ocre-hondo: #a06c18;
   --papel: #f2eadb;
   --papel-2: #e9dec9;
   --texto: #13262d;
@@ -1124,6 +1124,7 @@ main:focus {
 
 .mes-cabeza {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
@@ -1133,6 +1134,7 @@ main:focus {
 .mes-nombre {
   color: var(--petroleo);
   font-size: clamp(2rem, 3.6vw, 2.9rem);
+  white-space: nowrap;
 }
 
 .mes-nombre::first-letter,
@@ -2305,7 +2307,7 @@ main:focus {
 
 .cursos {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 24px;
 }
 
@@ -2366,9 +2368,26 @@ main:focus {
 }
 
 .curso-material {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: clamp(24px, 5vw, 72px);
   border-color: transparent;
   background: var(--ocre);
   color: var(--tinta);
+}
+
+.curso-material > :not(.curso-acciones) {
+  grid-column: 1;
+  max-width: 62ch;
+}
+
+.curso-material .curso-acciones {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  margin: 0;
+  padding: 0;
 }
 
 .curso-material h3 {
@@ -2441,6 +2460,7 @@ main:focus {
 
 .campos label {
   display: grid;
+  align-content: start; /* si el campo de al lado muestra un error, este no se corre */
   gap: 6px;
   font-size: 0.93rem;
   font-weight: 700;
@@ -2498,6 +2518,25 @@ main:focus {
   font-weight: 600;
 }
 
+.exito a {
+  text-underline-offset: 3px;
+}
+
+.campos [aria-invalid='true'] {
+  border-color: #9b2c13;
+  background: #fdf4f0;
+}
+
+.campo-error {
+  color: #7d2410;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.formulario > .aviso {
+  margin-bottom: 0;
+}
+
 .formulario > .boton {
   justify-self: start;
 }
@@ -2534,6 +2573,31 @@ main:focus {
 .lista-redes a {
   color: var(--petroleo);
   text-underline-offset: 3px;
+}
+
+/* ---------- Página no encontrada ---------- */
+
+.lista-secciones {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 0 32px;
+  max-width: 820px;
+}
+
+.lista-secciones a {
+  display: block;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--linea-clara);
+  color: var(--petroleo);
+  font-family: var(--f-titulo);
+  font-size: 1.35rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.lista-secciones a:hover {
+  color: var(--texto);
 }
 
 /* ---------- Pie ---------- */
@@ -3283,6 +3347,21 @@ main:focus {
     grid-template-columns: 1fr;
   }
 
+  .curso-material {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* El mes y sus botones en un mismo renglón (los meses largos bajan los botones) */
+  .mes-nombre {
+    font-size: 1.75rem;
+  }
+
+  .curso-material .curso-acciones {
+    grid-column: 1;
+    grid-row: auto;
+    padding-top: 12px;
+  }
+
   /* Cursos en el celular: dos microclases (las demás, en «Verlas en la lista de videos») */
   .grilla-verticales {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -3410,5 +3489,24 @@ main:focus {
   .segmento-relleno.corriendo {
     animation: none;
     transform: scaleX(1);
+  }
+}
+
+@media print {
+  .aparece {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .menu-inferior,
+  .hoja-menu,
+  .hoja-fondo,
+  .carrusel-controles,
+  .saltar {
+    display: none !important;
+  }
+
+  .pie {
+    padding-bottom: 24px;
   }
 }

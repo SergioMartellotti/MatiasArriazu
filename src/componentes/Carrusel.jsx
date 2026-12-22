@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Icono from './Icono.jsx';
 
 const DURACION = 7; // segundos por diapositiva
+// Celular parado: ahí la portada usa el recorte vertical. Tiene que coincidir con la precarga de index.html.
+const MEDIA_MOVIL = '(max-width: 860px) and (orientation: portrait)';
 
 const prefiereQuieto = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
@@ -36,10 +38,17 @@ export default function Carrusel({ diapositivas }) {
     if (Math.abs(dx) > 50) (dx < 0 ? siguiente : anterior)();
   };
 
-  // Precarga la imagen de la diapositiva siguiente.
+  // Precarga la imagen de la diapositiva siguiente, con el mismo srcSet que va a usar.
   useEffect(() => {
     const prox = diapositivas[(actual + 1) % total];
-    if (prox?.imagen) new Image().src = prox.imagen;
+    if (prox?.foto) {
+      const img = new Image();
+      img.sizes = '100vw';
+      img.srcset = prox.foto.srcSet;
+      img.src = prox.foto.src;
+    } else if (prox?.imagen) {
+      new Image().src = prox.imagen;
+    }
   }, [actual, diapositivas, total]);
 
   return (
@@ -67,14 +76,19 @@ export default function Carrusel({ diapositivas }) {
             inert={i !== actual}
           >
             {d.tipo === 'foto' && (
-              <img
-                className="diapo-imagen"
-                src={d.imagen}
-                alt=""
-                style={{ '--pos': d.posicion, '--pos-movil': d.posicionMovil || d.posicion }}
-                loading={i === 0 ? 'eager' : 'lazy'}
-                fetchPriority={i === 0 ? 'high' : 'auto'}
-              />
+              <picture>
+                {d.fotoMovil && <source media={MEDIA_MOVIL} srcSet={d.fotoMovil.srcSet} sizes="100vw" />}
+                <img
+                  className="diapo-imagen"
+                  src={d.foto.src}
+                  srcSet={d.foto.srcSet}
+                  sizes="100vw"
+                  alt=""
+                  style={{ '--pos': d.posicion, '--pos-movil': d.posicionMovil || d.posicion }}
+                  loading={i === 0 ? 'eager' : 'lazy'}
+                  fetchPriority={i === 0 ? 'high' : 'auto'}
+                />
+              </picture>
             )}
             {/* El marco junta texto e imagen en un ancho máximo: en monitores grandes no se separan. */}
             <div className="diapo-marco">
@@ -101,7 +115,9 @@ export default function Carrusel({ diapositivas }) {
               {d.tipo === 'retrato' && (
                 <figure className="diapo-retrato">
                   <img
-                    src={d.imagen}
+                    src={d.foto.src}
+                    srcSet={d.foto.srcSet}
+                    sizes="100vw"
                     alt={d.alt || ''}
                     style={{ '--pos': d.posicion, '--pos-movil': d.posicionMovil || d.posicion }}
                     loading={i === 0 ? 'eager' : 'lazy'}

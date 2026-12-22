@@ -51,7 +51,9 @@ export function MenuInferior({ actual }) {
     return () => document.removeEventListener('keydown', alTeclear);
   }, [abierto]);
 
-  const enMas = !paginas.find((p) => p.id === actual)?.movil;
+  // «Más» se marca cuando la página actual no tiene botón propio en el menú del teléfono.
+  const enPagina = paginas.find((p) => p.id === actual);
+  const enMas = Boolean(enPagina && !enPagina.movil);
 
   return (
     <>
@@ -82,7 +84,7 @@ export function MenuInferior({ actual }) {
       </nav>
 
       <div className={`hoja-fondo ${abierto ? 'visible' : ''}`} onClick={() => setAbierto(false)} aria-hidden="true" />
-      <div id="hoja-menu" ref={hoja} className={`hoja-menu ${abierto ? 'abierta' : ''}`} inert={!abierto} aria-label="Todas las secciones">
+      <nav id="hoja-menu" ref={hoja} className={`hoja-menu ${abierto ? 'abierta' : ''}`} inert={!abierto} aria-label="Todas las secciones">
         <ul>
           {paginas.map((p) => (
             <li key={p.id || 'inicio'}>
@@ -94,7 +96,7 @@ export function MenuInferior({ actual }) {
           ))}
         </ul>
         <Redes className="hoja-redes" />
-      </div>
+      </nav>
     </>
   );
 }
@@ -130,7 +132,9 @@ export function Pie() {
 export function Cabecera({ titulo, bajada, children, foto }) {
   return (
     <section className={`cabecera ${foto ? 'con-foto' : ''}`}>
-      {foto && <img className="cabecera-foto" src={foto} alt="" />}
+      {foto && (
+        <img className="cabecera-foto" src={foto.src} srcSet={foto.srcSet} sizes="(max-width: 860px) 100vw, 62vw" alt="" fetchPriority="high" />
+      )}
       <div className="cabecera-interior">
         <h1>{titulo}</h1>
         {bajada && <p className="cabecera-bajada">{bajada}</p>}
