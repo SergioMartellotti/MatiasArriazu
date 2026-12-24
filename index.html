@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Matías Arriazu · guitarra de 8 cuerdas</title>
     <meta name="description" content="Matías Arriazu, guitarrista de ocho cuerdas, compositor y arreglador nacido en Formosa. Folklore argentino, jazz y música brasileña. Agenda, videos, discos, proyectos y cursos de armonía." />
-    <meta name="theme-color" content="#10232b" />
+    <meta name="theme-color" content="#0f222a" />
     <!-- Dirección publicada. Con dominio propio, cambiarla acá, en og:url y en og:image. -->
     <link rel="canonical" href="https://sergiomartellotti.github.io/MatiasArriazu/" />
     <meta property="og:type" content="website" />
@@ -20,6 +20,11 @@
     <meta property="og:image:alt" content="Matías Arriazu de perfil, con el clavijero de su guitarra de ocho cuerdas." />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <!-- Las miniaturas de los videos salen de YouTube: se adelanta la conexión. -->
+    <link rel="preconnect" href="https://i.ytimg.com" />
+    <!-- La letra de los títulos y la del texto se piden junto con la página, para que el nombre no cambie de forma al cargar. -->
+    <link rel="preload" as="font" type="font/woff2" href="./node_modules/@fontsource-variable/besley/files/besley-latin-wght-normal.woff2" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="./node_modules/@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2" crossorigin />
     <!-- La foto de la portada se pide junto con la página. Las medidas tienen que coincidir con Carrusel.jsx. -->
     <link
       rel="preload"

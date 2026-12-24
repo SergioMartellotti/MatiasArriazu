@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import Cuerdas from './Cuerdas.jsx';
 import Icono from './Icono.jsx';
 import { paginas, sitio } from '../datos/sitio.js';
 import { enlace } from '../ruta.js';
@@ -9,7 +10,7 @@ export function Redes({ className = '' }) {
       {sitio.redes.map((r) => (
         <li key={r.id}>
           <a href={r.url} target="_blank" rel="noreferrer" aria-label={`${r.nombre} de Matías Arriazu`}>
-            <Icono nombre={r.id} tam={20} />
+            <Icono nombre={r.id} tam={22} />
           </a>
         </li>
       ))}
@@ -17,7 +18,7 @@ export function Redes({ className = '' }) {
   );
 }
 
-// Barra superior: nombre y redes. Va sobre la primera franja (siempre oscura).
+// Barra superior: nombre y redes. Va sobre la primera franja de cada página.
 export function Encabezado() {
   return (
     <header className="encabezado">
@@ -31,15 +32,15 @@ export function Encabezado() {
 }
 
 // Menú fijo abajo (idea tomada de Berta Rojas). En el teléfono muestra cuatro páginas y «Más».
-export function MenuInferior({ actual }) {
+export function MenuInferior({ actual, visita }) {
   const [abierto, setAbierto] = useState(false);
   const hoja = useRef(null);
   const boton = useRef(null);
 
-  useEffect(() => setAbierto(false), [actual]);
+  useEffect(() => setAbierto(false), [visita]);
 
   useEffect(() => {
-    if (!abierto) return;
+    if (!abierto) return undefined;
     const alTeclear = (e) => {
       if (e.key === 'Escape') {
         setAbierto(false);
@@ -104,10 +105,11 @@ export function MenuInferior({ actual }) {
 export function Pie() {
   return (
     <footer className="pie">
+      <p className="pie-nombre">Matías Arriazu</p>
       <div className="pie-interior">
-        <div className="pie-firma">
-          <p className="pie-nombre">Matías Arriazu</p>
-          <p>Guitarrista, compositor y arreglador. Nacido en Formosa, vive en Buenos Aires.</p>
+        <div className="pie-contacto">
+          <p>Conciertos, cursos, prensa:</p>
+          <a className="boton" href={enlace('contacto')}>Escribir a Matías</a>
         </div>
         <nav aria-label="Secciones del sitio" className="pie-paginas">
           <ul>
@@ -118,28 +120,38 @@ export function Pie() {
             ))}
           </ul>
         </nav>
-        <div className="pie-redes">
-          <p>Seguilo en</p>
-          <Redes />
-        </div>
+        <ul className="pie-redes">
+          {sitio.redes.map((r) => (
+            <li key={r.id}>
+              <a href={r.url} target="_blank" rel="noreferrer">
+                <Icono nombre={r.id} tam={20} />
+                {r.nombre}
+              </a>
+            </li>
+          ))}
+        </ul>
       </div>
       <p className="pie-legal">© {new Date().getFullYear()} Matías Arriazu</p>
     </footer>
   );
 }
 
-// Cabecera de las páginas internas: título grande sobre la franja oscura.
-export function Cabecera({ titulo, bajada, children, foto }) {
+// Cabecera de las páginas internas: el título, y las ocho cuerdas que salen de él hasta el borde.
+// `tono` es el color de la franja; con `foto` va sin cuerdas, para que no se crucen con la imagen.
+export function Cabecera({ titulo, bajada, children, foto, tono = 'tinta' }) {
   return (
-    <section className={`cabecera ${foto ? 'con-foto' : ''}`}>
-      {foto && (
-        <img className="cabecera-foto" src={foto.src} srcSet={foto.srcSet} sizes="(max-width: 860px) 100vw, 62vw" alt="" fetchPriority="high" />
-      )}
-      <div className="cabecera-interior">
+    <section className={`cabecera franja-${tono} ${foto ? 'cabecera-con-foto' : ''}`}>
+      <div className="cabecera-titulo">
         <h1>{titulo}</h1>
-        {bajada && <p className="cabecera-bajada">{bajada}</p>}
-        {children}
+        {!foto && <Cuerdas />}
       </div>
+      {(bajada || children) && (
+        <div className="cabecera-detalle">
+          {bajada && <p className="cabecera-bajada">{bajada}</p>}
+          {children}
+        </div>
+      )}
+      {foto && <img className="cabecera-foto" src={foto.src} srcSet={foto.srcSet} sizes="(max-width: 860px) 100vw, 62vw" alt={foto.alt} fetchPriority="high" />}
     </section>
   );
 }

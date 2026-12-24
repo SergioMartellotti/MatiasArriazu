@@ -1,123 +1,162 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Icono from './Icono.jsx';
 import {
-  DIAS, MESES, agenda, aFecha, claveDia, descargarIcs, filtrosAgenda, hoyClave, mapa, pasaFiltro, pasadas, proximas, tipos,
+  DIAS, MESES, agenda, aFecha, claveDia, descargarIcs, filtrosAgenda, hoyClave, lugarYHora, mapa, ordenadas, pasaFiltro, pasadas, proximas, tipos,
 } from '../datos/agenda.js';
+import { sitio } from '../datos/sitio.js';
+import { enlace, reemplazarParams } from '../ruta.js';
 
-const SEMANA = ['lu', 'ma', 'mi', 'ju', 'vi', 'sá', 'do'];
-const mesCorto = (i) => MESES[i].slice(0, 3);
+const SEMANA = [1, 2, 3, 4, 5, 6, 0].map((i) => DIAS[i]); // desde el lunes
 const datosFiltro = (id) => filtrosAgenda.find((f) => f.id === id);
+const mesDe = (fecha) => ({ a: fecha.getFullYear(), m: fecha.getMonth() });
 
-export function Evento({ e, compacto = false, resaltado = false }) {
-  const f = aFecha(e.fecha);
-  const pasado = e.fecha < hoyClave();
-  const rotulo = tipos[e.tipo];
+// Si todas las próximas fechas son de ejemplo alcanza con un aviso arriba; si hay mezcla, se marca cada una.
+const futurasCargadas = proximas();
+export const hayEjemplos = futurasCargadas.some((e) => e.ejemplo);
+const hayMezcla = hayEjemplos && futurasCargadas.some((e) => !e.ejemplo);
+
+function Dia({ fecha }) {
+  const f = aFecha(fecha);
   return (
-    <article className={`evento ${compacto ? 'evento-compacto' : ''} ${resaltado ? 'resaltado' : ''} evento-${e.tipo}`}>
-      <p className="evento-dia">
-        <span className="evento-numero">{f.getDate()}</span>
-        <span className="evento-mes">{mesCorto(f.getMonth())}{pasado ? ` ${f.getFullYear()}` : ''}</span>
-        <span className="evento-semana">{DIAS[f.getDay()]}</span>
-      </p>
-      <div className="evento-info">
-        <p className="evento-tipo">
-          {rotulo}
-          {e.ejemplo && <span className="marca-ejemplo">Fecha de ejemplo</span>}
-        </p>
-        <h3 className="evento-titulo">{e.titulo}</h3>
-        <p className="evento-lugar">
-          {e.online ? e.lugar : `${e.lugar}, ${e.ciudad}`}. <span className="evento-hora">{e.hora} h</span>
-        </p>
-        {e.detalle && !compacto && <p className="evento-detalle">{e.detalle}</p>}
-      </div>
-      {!compacto && (
-        <div className="evento-acciones">
-          {e.entradas && !pasado && (
-            <a className="boton boton-principal boton-chico" href={e.entradas} target="_blank" rel="noreferrer">Entradas</a>
-          )}
-          {!pasado && (
-            <button type="button" className="accion" onClick={() => descargarIcs(e)}>
-              <Icono nombre="agendar" tam={18} /> Agendar
-            </button>
-          )}
-          {!pasado && !e.online && (
-            <a className="accion" href={mapa(e)} target="_blank" rel="noreferrer">
-              <Icono nombre="ubicacion" tam={18} /> Cómo llegar
-            </a>
-          )}
-          {e.enlace && (
-            <a className="accion" href={e.enlace} target="_blank" rel="noreferrer">
-              <Icono nombre="externo" tam={18} /> Ver la nota
-            </a>
-          )}
-        </div>
-      )}
-    </article>
+    <time className="dia" dateTime={fecha}>
+      <span className="dia-numero">{f.getDate()}</span>
+      <span className="dia-mes">{MESES[f.getMonth()]}</span>
+      <span className="dia-semana">{fecha < hoyClave() ? f.getFullYear() : DIAS[f.getDay()]}</span>
+    </time>
   );
 }
 
-function Filtros({ filtro, setFiltro }) {
+// Una fecha en un renglón, para el inicio: lleva al calendario con ese día elegido.
+export function FilaFecha({ e }) {
   return (
-    <div className="chips" role="group" aria-label="Filtrar por tipo de fecha">
-      {filtrosAgenda.map((f) => (
-        <button key={f.id} type="button" className="chip" aria-pressed={filtro === f.id} onClick={() => setFiltro(f.id)}>
-          {f.nombre}
-        </button>
-      ))}
+    <a className={`fila-fecha de-${e.tipo}`} href={enlace('agenda', { dia: e.fecha })}>
+      <Dia fecha={e.fecha} />
+      <span className="fila-fecha-donde">
+        <span className="fila-fecha-ciudad">{e.ciudad}</span>
+        {/* En el celular la hora va acá, al lado del lugar, y la columna de la derecha se oculta. */}
+        <span className="fila-fecha-lugar">
+          {e.lugar || 'Lugar a confirmar'}{e.hora && <span className="hora-celular">, {e.hora} h</span>}
+        </span>
+      </span>
+      <span className="fila-fecha-que">{e.titulo}</span>
+      <span className="fila-fecha-hora">{e.hora && `${e.hora} h`}</span>
+    </a>
+  );
+}
+
+// Cuando no queda ninguna fecha por venir, dice dónde enterarse de las próximas.
+export function SinFechas() {
+  const instagram = sitio.redes.find((r) => r.id === 'instagram');
+  return (
+    <div className="vacio">
+      <p>Por ahora no hay fechas confirmadas. Matías las anuncia en Instagram.</p>
+      <a className="enlace" href={instagram.url} target="_blank" rel="noreferrer">
+        <span>Ir a {instagram.usuario}</span><Icono nombre="externo" tam={16} />
+      </a>
     </div>
   );
 }
 
-// Calendario mensual + lista. Arranca en el mes de la próxima fecha.
-export default function Calendario() {
+// Una fecha con todos sus datos. Lo que cambia de una a otra es la ciudad: por eso va de título.
+export function Evento({ e }) {
+  const pasado = e.fecha < hoyClave();
+  const tituloPrimero = e.online || pasado;
+  return (
+    <article className={`evento de-${e.tipo}`}>
+      <Dia fecha={e.fecha} />
+      <div className="evento-info">
+        <h3 className="evento-titulo">{tituloPrimero ? e.titulo : e.ciudad}</h3>
+        <p className="evento-lugar">
+          {e.tipo === 'curso' && `${tipos.curso}. `}{lugarYHora(e)}
+        </p>
+        {!tituloPrimero && <p>{e.titulo}</p>}
+        {e.detalle && <p>{e.detalle}</p>}
+        {hayMezcla && e.ejemplo && <p className="marca-ejemplo">Fecha de ejemplo</p>}
+        {(!pasado || e.enlace) && (
+          <div className="evento-acciones">
+            {e.entradas && !pasado && (
+              <a className="boton boton-chico" href={e.entradas} target="_blank" rel="noreferrer">Entradas</a>
+            )}
+            {!pasado && (
+              <button type="button" className="enlace" onClick={() => descargarIcs(e)}>
+                <Icono nombre="agendar" tam={18} /><span>Agendar</span>
+              </button>
+            )}
+            {!pasado && !e.online && e.lugar && (
+              <a className="enlace" href={mapa(e)} target="_blank" rel="noreferrer">
+                <Icono nombre="ubicacion" tam={18} /><span>Cómo llegar</span>
+              </a>
+            )}
+            {e.enlace && (
+              <a className="enlace" href={e.enlace} target="_blank" rel="noreferrer">
+                <span>Ver la nota</span><Icono nombre="externo" tam={16} />
+              </a>
+            )}
+          </div>
+        )}
+      </div>
+    </article>
+  );
+}
+
+// Un día con fecha, dentro de la grilla del mes.
+function BotonDia({ fecha, eventos, elegido, elegir }) {
+  const donde = eventos.map((e) => (e.online ? `${e.titulo}, en línea` : `${e.titulo} en ${e.ciudad}`)).join('; ');
+  return (
+    <button
+      type="button"
+      onClick={elegir}
+      aria-pressed={elegido}
+      aria-label={`${fecha.getDate()} de ${MESES[fecha.getMonth()]}: ${donde}`}
+    >
+      <span className="mes-numero">{fecha.getDate()}</span>
+      <span className="mes-ciudad">{eventos.length > 1 ? `${eventos.length} fechas` : eventos[0].ciudad.split(',')[0]}</span>
+    </button>
+  );
+}
+
+// Calendario mensual y lista. Arranca en el mes de la próxima fecha, o en el día que venga en la dirección (?dia=).
+export default function Calendario({ params }) {
+  const pedido = params.get('dia');
+  const diaPedido = agenda.some((e) => e.fecha === pedido) ? pedido : null;
   const primera = proximas()[0];
-  const base = primera ? aFecha(primera.fecha) : new Date();
-  const [mes, setMes] = useState({ a: base.getFullYear(), m: base.getMonth() });
+  const [mes, setMes] = useState(() => mesDe(diaPedido ? aFecha(diaPedido) : primera ? aFecha(primera.fecha) : new Date()));
   const [vista, setVista] = useState('mes');
   const [filtro, setFiltro] = useState('todos');
-  const [dia, setDia] = useState(null);
+  const [dia, setDia] = useState(diaPedido);
+
+  // Deja el día en la dirección, para poder compartir una fecha.
+  useEffect(() => reemplazarParams('agenda', { dia }), [dia]);
 
   const visibles = useMemo(() => agenda.filter((e) => pasaFiltro(e, filtro)), [filtro]);
   const porDia = useMemo(() => {
-    const mapaDias = {};
-    visibles.forEach((e) => (mapaDias[e.fecha] ||= []).push(e));
-    return mapaDias;
+    const dias = {};
+    visibles.forEach((e) => (dias[e.fecha] ||= []).push(e));
+    return dias;
   }, [visibles]);
 
-  const celdas = useMemo(() => {
-    const primero = new Date(mes.a, mes.m, 1);
-    const desfase = (primero.getDay() + 6) % 7; // semana desde el lunes
-    const diasMes = new Date(mes.a, mes.m + 1, 0).getDate();
-    const lista = Array.from({ length: desfase }, () => null);
-    for (let d = 1; d <= diasMes; d++) lista.push(new Date(mes.a, mes.m, d));
-    while (lista.length % 7) lista.push(null);
-    return lista;
+  const semanas = useMemo(() => {
+    const desfase = (new Date(mes.a, mes.m, 1).getDay() + 6) % 7; // semana desde el lunes
+    const total = new Date(mes.a, mes.m + 1, 0).getDate();
+    const dias = [...Array(desfase).fill(null), ...Array.from({ length: total }, (_, i) => new Date(mes.a, mes.m, i + 1))];
+    while (dias.length % 7) dias.push(null);
+    return Array.from({ length: dias.length / 7 }, (_, i) => dias.slice(i * 7, i * 7 + 7));
   }, [mes]);
 
-  const delMes = visibles
-    .filter((e) => {
-      const f = aFecha(e.fecha);
-      return f.getFullYear() === mes.a && f.getMonth() === mes.m;
-    })
-    .sort((x, y) => x.fecha.localeCompare(y.fecha));
+  const delMes = ordenadas(visibles.filter((e) => { const x = mesDe(aFecha(e.fecha)); return x.a === mes.a && x.m === mes.m; }));
   const mostradas = dia ? delMes.filter((e) => e.fecha === dia) : delMes;
 
-  const mover = (paso) => {
+  const irAlMes = (fecha) => {
     setDia(null);
-    setMes(({ a, m }) => {
-      const n = new Date(a, m + paso, 1);
-      return { a: n.getFullYear(), m: n.getMonth() };
-    });
+    setMes(mesDe(fecha));
   };
-  const irHoy = () => {
-    const h = new Date();
+  const elegirFiltro = (id) => {
+    setFiltro(id);
     setDia(null);
-    setMes({ a: h.getFullYear(), m: h.getMonth() });
   };
 
   const futuras = proximas(visibles);
   const viejas = pasadas(visibles);
-  const hayEjemplos = proximas().some((e) => e.ejemplo);
   const hoy = hoyClave();
 
   // Agrupa la lista por mes.
@@ -132,78 +171,79 @@ export default function Calendario() {
 
   return (
     <div className="calendario">
+      <div className="calendario-barra">
+        <div className="pestanas" role="group" aria-label="Filtrar por tipo de fecha">
+          {filtrosAgenda.map((f) => (
+            <button key={f.id} type="button" className="pestana" aria-pressed={filtro === f.id} onClick={() => elegirFiltro(f.id)}>
+              {f.nombre}
+            </button>
+          ))}
+        </div>
+        <div className="pestanas" role="group" aria-label="Forma de ver la agenda">
+          <button type="button" className="pestana" aria-pressed={vista === 'mes'} onClick={() => setVista('mes')}>
+            <Icono nombre="grilla" tam={18} /> Calendario
+          </button>
+          <button type="button" className="pestana" aria-pressed={vista === 'lista'} onClick={() => setVista('lista')}>
+            <Icono nombre="lista" tam={18} /> Lista
+          </button>
+        </div>
+      </div>
+
       {hayEjemplos && (
         <p className="aviso">
           Las próximas fechas son de ejemplo, para mostrar cómo funciona el calendario. Se reemplazan por las fechas reales de Matías.
         </p>
       )}
 
-      <div className="calendario-barra">
-        <div className="alternar" role="group" aria-label="Forma de ver la agenda">
-          <button type="button" aria-pressed={vista === 'mes'} onClick={() => setVista('mes')}>
-            <Icono nombre="grilla" tam={18} /> Calendario
-          </button>
-          <button type="button" aria-pressed={vista === 'lista'} onClick={() => setVista('lista')}>
-            <Icono nombre="lista" tam={18} /> Lista
-          </button>
-        </div>
-        <Filtros filtro={filtro} setFiltro={(f) => { setFiltro(f); setDia(null); }} />
-      </div>
-
       {vista === 'mes' ? (
         <div className="calendario-mes">
           <div className="mes">
             <div className="mes-cabeza">
-              <h2 className="mes-nombre" aria-live="polite">
-                {MESES[mes.m]} <span>{mes.a}</span>
-              </h2>
+              <h2 className="mes-nombre" aria-live="polite">{MESES[mes.m]} <span>{mes.a}</span></h2>
               <div className="mes-botones">
-                <button type="button" className="enlace-simple" onClick={irHoy}>Hoy</button>
-                <button type="button" className="redondo" onClick={() => mover(-1)} aria-label="Mes anterior">
+                <button type="button" className="enlace" onClick={() => irAlMes(new Date())}><span>Hoy</span></button>
+                <button type="button" className="redondo" onClick={() => irAlMes(new Date(mes.a, mes.m - 1, 1))} aria-label="Mes anterior">
                   <Icono nombre="izquierda" tam={20} />
                 </button>
-                <button type="button" className="redondo" onClick={() => mover(1)} aria-label="Mes siguiente">
+                <button type="button" className="redondo" onClick={() => irAlMes(new Date(mes.a, mes.m + 1, 1))} aria-label="Mes siguiente">
                   <Icono nombre="derecha" tam={20} />
                 </button>
               </div>
             </div>
-            <div className="mes-grilla" role="grid" aria-label={`${MESES[mes.m]} de ${mes.a}`}>
-              <div role="row" className="mes-semana">
-                {SEMANA.map((d) => (
-                  <span key={d} role="columnheader" className="mes-dia-nombre">{d}</span>
+            <table className="mes-grilla">
+              <caption className="visualmente-oculto">Fechas de {MESES[mes.m]} de {mes.a}</caption>
+              <thead>
+                <tr>
+                  {SEMANA.map((d) => <th key={d} scope="col"><abbr title={d}>{d.slice(0, 2)}</abbr></th>)}
+                </tr>
+              </thead>
+              <tbody>
+                {semanas.map((semana, fila) => (
+                  <tr key={`${mes.a}-${mes.m}-${fila}`}>
+                    {semana.map((c, i) => {
+                      if (!c) return <td key={i} />;
+                      const clave = claveDia(c);
+                      const eventos = porDia[clave];
+                      const clases = [
+                        'mes-celda',
+                        eventos?.every((e) => e.tipo === 'curso') && 'de-curso',
+                        clave === hoy && 'hoy',
+                        clave < hoy && 'pasado',
+                      ].filter(Boolean).join(' ');
+                      return (
+                        <td key={i} aria-current={clave === hoy ? 'date' : undefined}>
+                          <div className={clases}>
+                            {eventos
+                              ? <BotonDia fecha={c} eventos={eventos} elegido={dia === clave} elegir={() => setDia(dia === clave ? null : clave)} />
+                              : <span className="mes-numero">{c.getDate()}</span>}
+                          </div>
+                        </td>
+                      );
+                    })}
+                  </tr>
                 ))}
-              </div>
-              {Array.from({ length: celdas.length / 7 }, (_, fila) => (
-                <div role="row" className="mes-semana" key={fila}>
-                  {celdas.slice(fila * 7, fila * 7 + 7).map((c, i) => {
-                    if (!c) return <span role="gridcell" key={i} className="mes-celda vacia" />;
-                    const clave = claveDia(c);
-                    const evs = porDia[clave];
-                    const soloCursos = evs?.every((e) => e.tipo === 'curso');
-                    const clases = `mes-celda ${evs ? 'con-fecha' : ''} ${soloCursos ? 'de-curso' : ''} ${clave === hoy ? 'hoy' : ''} ${dia === clave ? 'elegido' : ''} ${clave < hoy ? 'pasado' : ''}`;
-                    return (
-                      <span role="gridcell" key={i} className={clases}>
-                        {evs ? (
-                          <button
-                            type="button"
-                            onClick={() => setDia(dia === clave ? null : clave)}
-                            aria-pressed={dia === clave}
-                            aria-label={`${c.getDate()} de ${MESES[c.getMonth()]}: ${evs.map((e) => `${e.titulo} en ${e.ciudad}`).join('; ')}`}
-                          >
-                            <span className="mes-numero">{c.getDate()}</span>
-                            <span className="mes-ciudad" aria-hidden="true">
-                              {evs[0].ciudad.split(',')[0]}{evs.length > 1 ? ` y ${evs.length - 1} más` : ''}
-                            </span>
-                          </button>
-                        ) : (
-                          <span className="mes-numero">{c.getDate()}</span>
-                        )}
-                      </span>
-                    );
-                  })}
-                </div>
-              ))}
-            </div>
+              </tbody>
+            </table>
             <p className="mes-referencias" aria-hidden="true">
               <span><i className="punto punto-concierto" /> Concierto</span>
               <span><i className="punto punto-curso" /> Curso</span>
@@ -212,32 +252,20 @@ export default function Calendario() {
 
           <div className="mes-fechas">
             <div className="mes-fechas-cabeza">
-              <h3>
-                {dia ? `${aFecha(dia).getDate()} de ${MESES[mes.m]}` : `Fechas de ${MESES[mes.m]}`}
-              </h3>
-              {dia && (
-                <button type="button" className="enlace-simple" onClick={() => setDia(null)}>Ver todo el mes</button>
-              )}
+              <h3>{dia ? `${aFecha(dia).getDate()} de ${MESES[mes.m]}` : `Fechas de ${MESES[mes.m]}`}</h3>
+              {dia && <button type="button" className="enlace" onClick={() => setDia(null)}><span>Ver todo el mes</span></button>}
             </div>
             {mostradas.length ? (
               <div className="lista-eventos">
                 {mostradas.map((e) => <Evento key={e.id} e={e} />)}
               </div>
+            ) : !primera ? (
+              <SinFechas />
             ) : (
               <div className="vacio">
                 <p>No hay {datosFiltro(filtro).vacio} en {MESES[mes.m]}.</p>
                 {futuras[0] && (
-                  <button
-                    type="button"
-                    className="boton boton-borde"
-                    onClick={() => {
-                      const f = aFecha(futuras[0].fecha);
-                      setMes({ a: f.getFullYear(), m: f.getMonth() });
-                      setDia(null);
-                    }}
-                  >
-                    Ir a la próxima fecha
-                  </button>
+                  <button type="button" className="boton" onClick={() => irAlMes(aFecha(futuras[0].fecha))}>Ir a la próxima fecha</button>
                 )}
               </div>
             )}
@@ -254,10 +282,12 @@ export default function Calendario() {
                 </div>
               </section>
             ))
+          ) : !primera ? (
+            <SinFechas />
           ) : (
             <div className="vacio">
               <p>No hay {datosFiltro(filtro).proximos}.</p>
-              <button type="button" className="boton boton-borde" onClick={() => setFiltro('todos')}>Ver todas las fechas</button>
+              <button type="button" className="boton" onClick={() => elegirFiltro('todos')}>Ver todas las fechas</button>
             </div>
           )}
         </div>
@@ -265,7 +295,7 @@ export default function Calendario() {
 
       {viejas.length > 0 && (
         <details className="historial">
-          <summary>Fechas anteriores ({viejas.length})</summary>
+          <summary>Fechas anteriores <Icono nombre="derecha" tam={22} /></summary>
           <div className="lista-eventos">
             {viejas.map((e) => <Evento key={e.id} e={e} />)}
           </div>

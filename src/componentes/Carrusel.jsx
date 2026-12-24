@@ -1,17 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Icono from './Icono.jsx';
+import { pideQuietud } from '../movimiento.js';
 
 const DURACION = 7; // segundos por diapositiva
 // Celular parado: ahí la portada usa el recorte vertical. Tiene que coincidir con la precarga de index.html.
 const MEDIA_MOVIL = '(max-width: 860px) and (orientation: portrait)';
 
-const prefiereQuieto = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-
 // Carrusel de portada (idea de Yamandu Costa): pasa solo, se pausa al pasar el mouse,
 // al enfocarlo con teclado o con el botón de pausa; se desliza con el dedo y con las flechas.
 export default function Carrusel({ diapositivas }) {
   const [actual, setActual] = useState(0);
-  const [pausado, setPausado] = useState(prefiereQuieto);
+  const [pausado, setPausado] = useState(pideQuietud);
   const [encima, setEncima] = useState(false);
   const inicioToque = useRef(null);
   const total = diapositivas.length;
@@ -63,6 +62,7 @@ export default function Carrusel({ diapositivas }) {
       onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setEncima(false)}
       onPointerDown={alTocar}
       onPointerUp={alSoltar}
+      onPointerCancel={() => { inicioToque.current = null; }}
     >
       <div className="carrusel-pista" aria-live={detenido ? 'polite' : 'off'}>
         {diapositivas.map((d, i) => (
@@ -75,54 +75,36 @@ export default function Carrusel({ diapositivas }) {
             aria-hidden={i !== actual}
             inert={i !== actual}
           >
-            {d.tipo === 'foto' && (
-              <picture>
+            {d.foto && (
+              <picture className="diapo-foto-marco">
                 {d.fotoMovil && <source media={MEDIA_MOVIL} srcSet={d.fotoMovil.srcSet} sizes="100vw" />}
                 <img
                   className="diapo-imagen"
                   src={d.foto.src}
                   srcSet={d.foto.srcSet}
                   sizes="100vw"
-                  alt=""
-                  style={{ '--pos': d.posicion, '--pos-movil': d.posicionMovil || d.posicion }}
+                  alt={d.alt || ''}
+                  style={{ '--pos': d.posicion, '--pos-movil': d.posicionMovil || d.posicion, '--ancho-foto': d.ancho }}
                   loading={i === 0 ? 'eager' : 'lazy'}
                   fetchPriority={i === 0 ? 'high' : 'auto'}
                 />
               </picture>
             )}
-            {/* El marco junta texto e imagen en un ancho máximo: en monitores grandes no se separan. */}
+            {/* El marco usa los mismos bordes que el resto del sitio: en monitores grandes texto e imagen no se separan. */}
             <div className="diapo-marco">
               <div className="diapo-contenido">
-                {d.antetitulo && <p className="diapo-antetitulo">{d.antetitulo}</p>}
                 {i === 0 ? <h1 className="diapo-titulo">{d.titulo}</h1> : <h2 className="diapo-titulo">{d.titulo}</h2>}
-                {d.texto && <p className="diapo-texto">{d.texto}</p>}
-                {d.botones && (
-                  <div className="botonera">
-                    {d.botones.map((b) => (
-                      <a key={b.texto} className={`boton ${b.principal ? 'boton-principal' : 'boton-borde'}`} href={b.href}>
-                        {b.texto}
-                      </a>
-                    ))}
-                  </div>
-                )}
+                <p className="diapo-texto">{d.texto}</p>
+                <div className="acciones">
+                  <a className="boton" href={d.principal.href}>{d.principal.texto}</a>
+                  <a className="enlace" href={d.secundario.href}><span>{d.secundario.texto}</span></a>
+                </div>
               </div>
-              {d.tipo === 'ocre' && (
-                <a className="diapo-miniatura" href={d.botones?.[0]?.href} tabIndex={-1} aria-hidden="true">
+              {d.imagen && (
+                <a className="diapo-miniatura" href={d.principal.href} tabIndex={-1} aria-hidden="true">
                   <img src={d.imagen} alt="" loading="lazy" />
-                  <span className="diapo-play"><Icono nombre="reproducir" tam={26} /></span>
+                  <span className="video-play"><Icono nombre="reproducir" tam={24} /></span>
                 </a>
-              )}
-              {d.tipo === 'retrato' && (
-                <figure className="diapo-retrato">
-                  <img
-                    src={d.foto.src}
-                    srcSet={d.foto.srcSet}
-                    sizes="100vw"
-                    alt={d.alt || ''}
-                    style={{ '--pos': d.posicion, '--pos-movil': d.posicionMovil || d.posicion }}
-                    loading={i === 0 ? 'eager' : 'lazy'}
-                  />
-                </figure>
               )}
             </div>
           </article>
@@ -150,9 +132,6 @@ export default function Carrusel({ diapositivas }) {
           ))}
         </ol>
         <div className="carrusel-botones">
-          <p className="carrusel-contador" aria-hidden="true">
-            <span>{String(actual + 1).padStart(2, '0')}</span> / {String(total).padStart(2, '0')}
-          </p>
           <button type="button" className="redondo" onClick={() => setPausado((p) => !p)} aria-label={pausado ? 'Reanudar el carrusel' : 'Pausar el carrusel'}>
             <Icono nombre={pausado ? 'reproducir' : 'pausa'} tam={18} />
           </button>

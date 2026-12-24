@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
-import { Cabecera, Redes } from '../componentes/Marco.jsx';
+import Icono from '../componentes/Icono.jsx';
+import { Cabecera } from '../componentes/Marco.jsx';
 import { cursos } from '../datos/cursos.js';
 import { sitio } from '../datos/sitio.js';
 
@@ -85,90 +86,91 @@ export default function Contacto({ params }) {
   return (
     <>
       <Cabecera titulo="Contacto" bajada="Contrataciones, cursos y prensa." />
-      <section className="franja franja-papel">
-        <div className="contenedor contacto">
-          <form ref={formulario} className="formulario" onSubmit={enviar} onInput={alEscribir} noValidate>
-            {!sitio.correo && (
-              <p className="aviso">
-                Falta cargar el correo de Matías, así que por ahora el formulario no envía. Mientras tanto se le puede escribir por Instagram.
-              </p>
-            )}
-            <fieldset className="motivos">
-              <legend>¿Sobre qué querés escribir?</legend>
-              <div className="chips">
-                {motivos.map((m) => (
-                  <label key={m.id} className="chip chip-radio">
-                    <input type="radio" name="motivo" value={m.id} checked={motivo === m.id} onChange={() => setMotivo(m.id)} />
-                    {m.nombre}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-            <div className="campos">
-              <label>
-                Nombre
-                <input name="nombre" autoComplete="name" required aria-invalid={Boolean(errores.nombre)} aria-describedby={describir('nombre')} />
-                {errores.nombre && <span id="error-nombre" className="campo-error">{errores.nombre}</span>}
-              </label>
-              <label>
-                Correo
-                <input
-                  name="correo"
-                  type="email"
-                  inputMode="email"
-                  autoComplete="email"
-                  spellCheck={false}
-                  required
-                  aria-invalid={Boolean(errores.correo)}
-                  aria-describedby={describir('correo')}
-                />
-                {errores.correo && <span id="error-correo" className="campo-error">{errores.correo}</span>}
-              </label>
-              <label className="campo-ancho">
-                <span>Ciudad <span className="opcional">(opcional)</span></span>
-                <input name="ciudad" autoComplete="address-level2" />
-              </label>
-              <label className="campo-ancho">
-                Mensaje
-                <textarea
-                  name="mensaje"
-                  rows="6"
-                  required
-                  defaultValue={curso ? `Hola, Matías. Me interesa el curso de ${curso.nombre.toLowerCase()}.` : ''}
-                  aria-invalid={Boolean(errores.mensaje)}
-                  aria-describedby={describir('mensaje', ayuda && 'ayuda-mensaje')}
-                />
-                {errores.mensaje && <span id="error-mensaje" className="campo-error">{errores.mensaje}</span>}
-                {ayuda && <span id="ayuda-mensaje" className="ayuda">{ayuda}</span>}
-              </label>
-            </div>
-            {sinCorreo && (
-              <p className="error" role="alert">
-                Todavía no está cargado el correo de Matías. Mientras tanto, escribile por Instagram.
-              </p>
-            )}
-            {enviado && (
-              <p className="exito" role="status">
-                Se abrió tu programa de correo con el mensaje listo para enviar. Si no se abrió, escribile a{' '}
-                <a href={`mailto:${sitio.correo}`}>{sitio.correo}</a>.
-              </p>
-            )}
-            <button type="submit" className="boton boton-tinta">Escribir a Matías</button>
-          </form>
-
-          <aside className="contacto-lateral">
-            <h2>También por redes</h2>
-            <p>Matías publica sus videos, cursos y fechas en YouTube e Instagram.</p>
-            <Redes className="redes-grandes" />
-            <ul className="lista-redes">
-              {sitio.redes.map((r) => (
-                <li key={r.id}>
-                  <a href={r.url} target="_blank" rel="noreferrer">{r.nombre}: {r.url.replace('https://www.', '')}</a>
-                </li>
+      <section className="franja franja-papel contacto">
+        <form ref={formulario} className="formulario" onSubmit={enviar} onInput={alEscribir} noValidate>
+          {!sitio.correo && (
+            <p className="aviso">
+              Falta cargar el correo de Matías, así que por ahora el formulario no envía. Mientras tanto se le puede escribir por Instagram.
+            </p>
+          )}
+          <fieldset className="motivos">
+            <legend>¿Sobre qué querés escribir?</legend>
+            <div className="motivos-lista">
+              {motivos.map((m) => (
+                <label key={m.id}>
+                  <input type="radio" name="motivo" value={m.id} checked={motivo === m.id} onChange={() => setMotivo(m.id)} />
+                  {m.nombre}
+                </label>
               ))}
-            </ul>
-          </aside>
-        </div>
+            </div>
+          </fieldset>
+          <div className="campos">
+            <label>
+              Nombre
+              <input name="nombre" autoComplete="name" required aria-invalid={Boolean(errores.nombre)} aria-describedby={describir('nombre')} />
+              {errores.nombre && <span id="error-nombre" className="campo-error">{errores.nombre}</span>}
+            </label>
+            <label>
+              Correo
+              <input
+                name="correo"
+                type="email"
+                inputMode="email"
+                autoComplete="email"
+                spellCheck={false}
+                required
+                aria-invalid={Boolean(errores.correo)}
+                aria-describedby={describir('correo')}
+              />
+              {errores.correo && <span id="error-correo" className="campo-error">{errores.correo}</span>}
+            </label>
+            <label className="campo-ancho">
+              <span>Ciudad <span className="opcional">(opcional)</span></span>
+              <input name="ciudad" autoComplete="address-level2" />
+            </label>
+            <label className="campo-ancho">
+              Mensaje
+              <textarea
+                name="mensaje"
+                rows="6"
+                required
+                defaultValue={curso ? `Hola, Matías. Me interesa el curso de ${curso.nombre.toLowerCase()}.` : ''}
+                aria-invalid={Boolean(errores.mensaje)}
+                aria-describedby={describir('mensaje', ayuda && 'ayuda-mensaje')}
+              />
+              {errores.mensaje && <span id="error-mensaje" className="campo-error">{errores.mensaje}</span>}
+              {ayuda && <span id="ayuda-mensaje" className="ayuda">{ayuda}</span>}
+            </label>
+          </div>
+          {sinCorreo && (
+            <p className="error" role="alert">
+              Todavía no está cargado el correo de Matías. Mientras tanto, escribile por Instagram.
+            </p>
+          )}
+          {enviado && (
+            <p className="exito" role="status">
+              Se abrió tu programa de correo con el mensaje listo para enviar. Si no se abrió, escribile a{' '}
+              <a href={`mailto:${sitio.correo}`}>{sitio.correo}</a>.
+            </p>
+          )}
+          <button type="submit" className="boton">Enviar por correo</button>
+        </form>
+
+        <aside className="contacto-lateral">
+          <h2>También por redes</h2>
+          <p>Matías publica sus videos, cursos y fechas en YouTube e Instagram.</p>
+          <ul className="lista-redes">
+            {sitio.redes.map((r) => (
+              <li key={r.id}>
+                <a href={r.url} target="_blank" rel="noreferrer">
+                  <Icono nombre={r.id} tam={26} />
+                  <span>{r.nombre}</span>
+                  <span className="lista-redes-usuario">{r.usuario}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </aside>
       </section>
     </>
   );

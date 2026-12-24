@@ -1,15 +1,18 @@
-// Proyectos y formaciones. `imagen` es el video de YouTube cuya miniatura ilustra la ficha
+// Proyectos y formaciones. `imagen` es el video de YouTube que ilustra la ficha y que se ve primero
 // (se puede reemplazar por una foto propia: poner `foto: 'img/archivo.jpg'` dentro de public/).
 // Los videos de cada proyecto salen solos de videos.js (los que tienen `proyecto` igual al id).
+// `breve` es el nombre para las listas (si no está, se usa `nombre`).
+// En los textos, lo que va *entre asteriscos* sale en cursiva: discos y temas.
 
 export const proyectos = [
   {
     id: 'malena-azul',
     nombre: 'Malena Azul y Matías Arriazu',
-    corto: 'Dúo con Malena Azul',
+    breve: 'Malena Azul',
+    corto: 'Folklore argentino a dúo',
     imagen: 'UZFsxPRUotg',
     texto: [
-      'Un dúo que recorre el folklore argentino con mucho espacio para la improvisación: El Zapateo de Ernesto Snajer, La trampera, Milonga negra, Malambo trunco.',
+      'Folklore argentino a dúo, con lugar para improvisar. Tocan *El Zapateo* de Ernesto Snajer, *La trampera*, *Milonga negra* y *Malambo trunco*, entre otros.',
       'Se presentaron, entre otros lugares, en el ciclo En Casa de Americas Society.',
     ],
   },
@@ -19,7 +22,7 @@ export const proyectos = [
     corto: 'Con Marcelo Dellamea y Ernesto Snajer',
     imagen: 'C6rWzRUY3WE',
     texto: [
-      'Marcelo Dellamea, Matías Arriazu y Ernesto Snajer son guitarristas de tres generaciones distintas. Juntos tocan chamamés, chacareras, zambas, tangos, milongas, huaynos y vidalas, desde la improvisación y sin perder el sonido de las raíces.',
+      'Marcelo Dellamea, Matías Arriazu y Ernesto Snajer son guitarristas de tres generaciones distintas. Juntos tocan e improvisan sobre chamamés, chacareras, zambas, tangos, milongas, huaynos y vidalas.',
       'En 2022 presentaron el concierto en el Auditorio Nacional del ex CCK, hoy Palacio Libertad, con Cecilia Pahl y Verónica Condomí como invitadas.',
     ],
   },
@@ -29,8 +32,8 @@ export const proyectos = [
     corto: 'Canciones a dúo y Estampas argentinas',
     imagen: 'Hc_pLx_UpKs',
     texto: [
-      'Una larga sociedad con la cantante Cecilia Pahl: Pliegos, Agua de mi sed y Cancioncitá de Sebastián Macchi, a guitarra y voz.',
-      'En Estampas argentinas, junto a Ernesto Snajer, releen el repertorio académico argentino: Ginastera, López Buchardo, Guastavino y Gilardi.',
+      'Una larga sociedad con la cantante Cecilia Pahl: *Pliegos*, *Agua de mi sed* y *Cancioncitá* de Sebastián Macchi, a guitarra y voz.',
+      'En *Estampas argentinas*, junto a Ernesto Snajer, releen el repertorio académico argentino: Ginastera, López Buchardo, Guastavino y Gilardi.',
     ],
   },
   {
@@ -39,7 +42,7 @@ export const proyectos = [
     corto: 'Dúo y trío',
     imagen: 'ZdZEBhV0gnk',
     texto: [
-      'Con Tiki Cantero toca a dúo (Peteî po, Nitsuga Mangoré, Llegada) y formó su trío, primero con el contrabajista Flavio Romero.',
+      'Con Tiki Cantero toca a dúo (*Peteî po*, *Nitsuga Mangoré*, *Llegada*) y formó su trío, primero con el contrabajista Flavio Romero.',
       'Hoy el trío suma a Federico Arreseygor. «Es un trío de los tres», dice Matías: empezó tocando su música y ahora cada uno trae temas propios.',
     ],
   },
@@ -47,19 +50,19 @@ export const proyectos = [
     id: 'ernesto-snajer',
     nombre: 'Ernesto Snajer',
     corto: 'De dos argentinos',
-    imagen: 'u0Rt674Juxw',
+    imagen: 'YS5EgquQwug',
     texto: [
-      'Dos guitarras y un disco, De dos argentinos. Tocaron juntos en La Sala Federal y en el programa Notas de paso.',
+      'Dos guitarras y un disco, *De dos argentinos*. Tocaron juntos en La Sala Federal y en el programa *Notas de paso*.',
     ],
   },
   {
     id: 'grazie-wirtti',
     nombre: 'Grazie Wirtti',
     corto: 'Caçador de infância',
-    imagen: '_meHVrPYJyQ',
+    imagen: 'z-eWQlTwWc4',
     texto: [
       'El dúo nació en Río de Janeiro con la cantora y compositora Grazie Wirtti. Su primer disco tuvo producción de Yamandu Costa y la participación de Milton Nascimento.',
-      'Egberto Gismonti los escuchó en las redes, los invitó a su concierto en el CCK de Buenos Aires y después dirigió Caçador de infância, grabado en Alemania y editado por Carmo y ECM.',
+      'Egberto Gismonti los escuchó en las redes, los invitó a su concierto en el CCK de Buenos Aires y después dirigió *Caçador de infância*, grabado en Alemania y editado por Carmo y ECM.',
     ],
   },
 ];

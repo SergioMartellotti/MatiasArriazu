@@ -2,15 +2,21 @@
 //
 // IMPORTANTE: las fechas marcadas con `ejemplo: true` son de muestra, para ver cómo funciona el calendario.
 // Hay que reemplazarlas por las fechas reales de Matías (o borrarlas). Mientras haya alguna, la página
-// de agenda muestra un aviso y cada fecha lleva la marca «Fecha de ejemplo».
+// de agenda y el inicio muestran un aviso. Las de ejemplo que ya pasaron no se muestran.
 // Las dos fechas de 2022 son reales (Palacio Libertad, ex CCK) y quedan en el historial.
 //
-// Campos:
-//   fecha: 'AAAA-MM-DD'   hora: '21:00'
+// Para sumar una fecha: copiar un bloque y cambiar los datos. El orden no importa, el sitio las ordena.
+//   fecha: 'AAAA-MM-DD'
 //   tipo: 'concierto' | 'curso'
-//   proyecto: id de proyectos.js, o 'solo' o 'cursos'
-//   entradas: enlace para comprar o reservar (opcional)
+//   titulo, ciudad
+// Opcionales (si no van, se borra el campo):
+//   hora: '21:00'   si falta, dice «hora a confirmar»
+//   lugar           si falta, dice «lugar a confirmar»
+//   detalle: una línea más de texto
+//   entradas: enlace para comprar o reservar
+//   enlace: una nota sobre la fecha
 //   online: true si es por videollamada (no muestra «Cómo llegar»)
+//   huso: solo si la hora no es la de la Argentina (por ejemplo '+01:00')
 
 export const tipos = {
   concierto: 'Concierto',
@@ -24,98 +30,83 @@ export const filtrosAgenda = [
   { id: 'curso', nombre: 'Cursos', vacio: 'cursos', proximos: 'próximos cursos' },
 ];
 
-export const agenda = [
+const cargadas = [
   {
-    id: 'curso-cierre-2026',
-    fecha: '2026-12-18', hora: '19:00', tipo: 'curso', proyecto: 'cursos',
+    fecha: '2026-12-18', hora: '19:00', tipo: 'curso',
     titulo: 'Armonía e improvisación: última clase del año',
     lugar: 'Clase abierta por videollamada', ciudad: 'En línea', online: true, ejemplo: true,
   },
   {
-    id: 'solo-formosa',
-    fecha: '2026-12-20', hora: '21:00', tipo: 'concierto', proyecto: 'solo',
+    fecha: '2026-12-20', hora: '21:00', tipo: 'concierto',
     titulo: 'Guitarra de 8 cuerdas, solo',
     lugar: 'Teatro de la ciudad', ciudad: 'Formosa', ejemplo: true,
   },
   {
-    id: 'malena-caba-ene',
-    fecha: '2027-01-09', hora: '21:30', tipo: 'concierto', proyecto: 'malena-azul',
+    fecha: '2027-01-09', hora: '21:30', tipo: 'concierto',
     titulo: 'Malena Azul y Matías Arriazu',
     lugar: 'Club de música', ciudad: 'Buenos Aires', ejemplo: true,
   },
   {
-    id: 'malena-resistencia',
-    fecha: '2027-01-16', hora: '22:00', tipo: 'concierto', proyecto: 'malena-azul',
+    fecha: '2027-01-16', hora: '22:00', tipo: 'concierto',
     titulo: 'Malena Azul y Matías Arriazu',
     lugar: 'Centro cultural', ciudad: 'Resistencia, Chaco', ejemplo: true,
   },
   {
-    id: 'malena-corrientes',
-    fecha: '2027-01-17', hora: '21:30', tipo: 'concierto', proyecto: 'malena-azul',
+    fecha: '2027-01-17', hora: '21:30', tipo: 'concierto',
     titulo: 'Malena Azul y Matías Arriazu',
     lugar: 'Anfiteatro', ciudad: 'Corrientes', ejemplo: true,
   },
   {
-    id: 'solo-rosario',
-    fecha: '2027-01-23', hora: '21:00', tipo: 'concierto', proyecto: 'solo',
+    fecha: '2027-01-23', hora: '21:00', tipo: 'concierto',
     titulo: 'Guitarra de 8 cuerdas, solo',
     lugar: 'Sala de conciertos', ciudad: 'Rosario, Santa Fe', ejemplo: true,
   },
   {
-    id: 'malena-montevideo',
-    fecha: '2027-02-06', hora: '21:00', tipo: 'concierto', proyecto: 'malena-azul',
+    fecha: '2027-02-06', hora: '21:00', tipo: 'concierto',
     titulo: 'Malena Azul y Matías Arriazu',
     lugar: 'Sala de conciertos', ciudad: 'Montevideo, Uruguay', ejemplo: true,
   },
   {
-    id: 'pahl-tucuman',
-    fecha: '2027-02-20', hora: '21:00', tipo: 'concierto', proyecto: 'cecilia-pahl',
+    fecha: '2027-02-20', hora: '21:00', tipo: 'concierto',
     titulo: 'Cecilia Pahl: Estampas argentinas',
     lugar: 'Teatro', ciudad: 'San Miguel de Tucumán', ejemplo: true,
   },
   {
-    id: 'rearmonizacion-inicio',
-    fecha: '2027-03-04', hora: '19:00', tipo: 'curso', proyecto: 'cursos',
+    fecha: '2027-03-04', hora: '19:00', tipo: 'curso',
     titulo: 'Curso de rearmonización: primera clase',
     lugar: 'Por videollamada', ciudad: 'En línea', online: true, ejemplo: true,
   },
   {
-    id: 'malena-bariloche',
-    fecha: '2027-03-12', hora: '21:00', tipo: 'concierto', proyecto: 'malena-azul',
+    fecha: '2027-03-12', hora: '21:00', tipo: 'concierto',
     titulo: 'Malena Azul y Matías Arriazu: gira por el sur',
     lugar: 'Centro cultural', ciudad: 'San Carlos de Bariloche', ejemplo: true,
   },
   {
-    id: 'malena-neuquen',
-    fecha: '2027-03-13', hora: '21:00', tipo: 'concierto', proyecto: 'malena-azul',
+    fecha: '2027-03-13', hora: '21:00', tipo: 'concierto',
     titulo: 'Malena Azul y Matías Arriazu: gira por el sur',
     lugar: 'Sala de conciertos', ciudad: 'Neuquén', ejemplo: true,
   },
   {
-    id: 'malena-madryn',
-    fecha: '2027-03-14', hora: '20:30', tipo: 'concierto', proyecto: 'malena-azul',
+    fecha: '2027-03-14', hora: '20:30', tipo: 'concierto',
     titulo: 'Malena Azul y Matías Arriazu: gira por el sur',
     lugar: 'Teatro', ciudad: 'Puerto Madryn, Chubut', ejemplo: true,
   },
   {
-    id: 'solo-cordoba',
-    fecha: '2027-04-10', hora: '21:00', tipo: 'concierto', proyecto: 'solo',
+    fecha: '2027-04-10', hora: '21:00', tipo: 'concierto',
     titulo: 'Guitarra de 8 cuerdas, solo',
     lugar: 'Sala de conciertos', ciudad: 'Córdoba', ejemplo: true,
   },
 
   // Fechas reales, ya pasadas
   {
-    id: 'guitarras-argentinas-cck-2022',
-    fecha: '2022-06-04', hora: '20:00', tipo: 'concierto', proyecto: 'guitarras-argentinas',
+    fecha: '2022-06-04', hora: '20:00', tipo: 'concierto',
     titulo: 'Guitarras argentinas: Dellamea, Arriazu y Snajer',
     detalle: 'Con Cecilia Pahl y Verónica Condomí como invitadas.',
     lugar: 'Auditorio Nacional, Palacio Libertad (ex CCK)', ciudad: 'Buenos Aires',
     enlace: 'https://palaciolibertad.gob.ar/events/guitarras-argentinas-marcelo-dellamea-matias-arriazu-y-ernesto-snajer/',
   },
   {
-    id: 'estampas-cck-2022',
-    fecha: '2022-02-05', hora: '20:00', tipo: 'concierto', proyecto: 'cecilia-pahl',
+    fecha: '2022-02-05', hora: '20:00', tipo: 'concierto',
     titulo: 'Cecilia Pahl presenta Estampas argentinas',
     detalle: 'Con Matías Arriazu y Ernesto Snajer: Ginastera, López Buchardo, Guastavino, Gilardi.',
     lugar: 'Sala Argentina, Palacio Libertad (ex CCK)', ciudad: 'Buenos Aires',
@@ -138,6 +129,20 @@ export const claveDia = (fecha) =>
 
 export const hoyClave = () => claveDia(new Date());
 
+// Completa los ceros que falten ('2027-1-9', '9:30'), para que una fecha cargada a las apuradas igual caiga en su día.
+// El identificador sale de los datos: así no hay que inventar uno por fecha.
+const dosCifras = (n) => String(n).padStart(2, '0');
+const prolija = (e) => {
+  const fecha = claveDia(aFecha(e.fecha));
+  const [h, m = 0] = (e.hora ?? '').split(':');
+  const hora = h && `${dosCifras(h)}:${dosCifras(m)}`;
+  const ciudad = e.ciudad.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  return { ...e, fecha, hora, id: [fecha, hora.replace(':', ''), ciudad].filter(Boolean).join('-') };
+};
+
+// Las fechas de ejemplo no pasan al historial: ahí van solo conciertos que existieron.
+export const agenda = cargadas.map(prolija).filter((e) => !(e.ejemplo && e.fecha < hoyClave()));
+
 export const ordenadas = (lista) => [...lista].sort((a, b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora));
 
 export const proximas = (lista = agenda) => ordenadas(lista.filter((e) => e.fecha >= hoyClave()));
@@ -148,27 +153,52 @@ export const pasaFiltro = (evento, filtro) => filtro === 'todos' || evento.tipo 
 // Enlace de Google Maps para «Cómo llegar».
 export const mapa = (e) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${e.lugar}, ${e.ciudad}`)}`;
 
+// «Teatro, 21:00 h». Si de una fecha que viene falta algún dato, lo dice en lugar de callarlo.
+export const lugarYHora = (e) => {
+  const pasado = e.fecha < hoyClave();
+  if (!pasado && !e.lugar && !e.hora) return 'Lugar y hora a confirmar';
+  return [
+    e.lugar || (!pasado && 'Lugar a confirmar'),
+    pasado && !e.online && e.ciudad,
+    e.hora ? `${e.hora} h${e.online ? ' de la Argentina' : ''}` : !pasado && 'hora a confirmar',
+  ].filter(Boolean).join(', ');
+};
+
 // Archivo .ics para agendar la fecha en el calendario del teléfono o la computadora.
-export const descargarIcs = (e) => {
-  const [h, min] = (e.hora || '21:00').split(':').map(Number);
-  const inicio = aFecha(e.fecha);
-  inicio.setHours(h, min);
+const enUtc = (fecha) => fecha.toISOString().replace(/[-:]|\.\d{3}/g, '');
+const limpio = (texto) => texto.replace(/([\\;,])/g, '\\$1'); // en un .ics, coma y punto y coma separan datos
+const renglon = (texto) => texto.match(/.{1,60}/gu).join('\r\n '); // y las líneas largas se cortan
+
+// Con hora, dos horas de duración; sin hora confirmada, el día entero.
+const horario = (e) => {
+  if (!e.hora) {
+    const siguiente = aFecha(e.fecha);
+    siguiente.setDate(siguiente.getDate() + 1);
+    const [desde, hasta] = [e.fecha, claveDia(siguiente)].map((d) => d.replaceAll('-', ''));
+    return [`DTSTART;VALUE=DATE:${desde}`, `DTEND;VALUE=DATE:${hasta}`];
+  }
+  const inicio = new Date(`${e.fecha}T${e.hora}:00${e.huso ?? '-03:00'}`);
   const fin = new Date(inicio.getTime() + 2 * 60 * 60 * 1000);
-  const f = (d) => `${claveDia(d).replaceAll('-', '')}T${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}00`;
-  const texto = [
+  return [`DTSTART:${enUtc(inicio)}`, `DTEND:${enUtc(fin)}`];
+};
+
+export const textoIcs = (e) =>
+  [
     'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Matias Arriazu//Agenda//ES',
     'BEGIN:VEVENT',
     `UID:${e.id}@matiasarriazu`,
-    `DTSTART:${f(inicio)}`,
-    `DTEND:${f(fin)}`,
-    `SUMMARY:${e.titulo}`,
-    `LOCATION:${e.lugar}, ${e.ciudad}`,
-    'END:VEVENT', 'END:VCALENDAR',
-  ].join('\r\n');
-  const url = URL.createObjectURL(new Blob([texto], { type: 'text/calendar;charset=utf-8' }));
+    `DTSTAMP:${enUtc(new Date())}`,
+    ...horario(e),
+    `SUMMARY:${limpio(e.titulo)}`,
+    `LOCATION:${limpio([e.lugar, !e.online && e.ciudad].filter(Boolean).join(', '))}`,
+    'END:VEVENT', 'END:VCALENDAR', '',
+  ].map((l) => (l ? renglon(l) : l)).join('\r\n');
+
+export const descargarIcs = (e) => {
+  const url = URL.createObjectURL(new Blob([textoIcs(e)], { type: 'text/calendar;charset=utf-8' }));
   const a = document.createElement('a');
   a.href = url;
-  a.download = `${e.id}.ics`;
+  a.download = `matias-arriazu-${e.fecha}.ics`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 };

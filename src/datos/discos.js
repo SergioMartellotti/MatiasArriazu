@@ -1,6 +1,6 @@
 // Discos. Las tapas salen de los videos de «disco completo» en YouTube (`video`).
 // Cuando Matías mande las tapas en alta, guardarlas en public/img/ y poner `tapa: 'img/archivo.jpg'`.
-// `zoom` agranda la miniatura para que la tapa llene el cuadrado (las de YouTube traen bordes negros).
+// `archivo`: cuál de las miniaturas de YouTube trae la tapa entera. `zoom`: cuánto agrandarla para que llene el cuadrado.
 // Año y sello quedan vacíos hasta confirmarlos con él.
 
 export const discos = [
@@ -9,8 +9,9 @@ export const discos = [
     titulo: 'Peteî po',
     de: 'Matías Arriazu',
     video: 'QDfEwGOQ3vI',
-    zoom: 1.85,
-    texto: 'Su disco con la guitarra de ocho cuerdas al frente. Está completo en YouTube.',
+    archivo: 'sddefault',
+    zoom: 1.4,
+    texto: 'Su disco con la guitarra de ocho cuerdas al frente.',
   },
   {
     id: 'cacador',
@@ -18,6 +19,7 @@ export const discos = [
     de: 'Grazie Wirtti y Matías Arriazu',
     sello: 'Carmo / ECM',
     video: '_meHVrPYJyQ',
+    archivo: 'maxresdefault',
     texto: 'Dirigido por Egberto Gismonti y grabado en Alemania.',
   },
   {
@@ -25,6 +27,8 @@ export const discos = [
     titulo: 'De dos argentinos',
     de: 'Ernesto Snajer y Matías Arriazu',
     video: '9te6_dGq7Oc',
+    archivo: 'sddefault',
+    zoom: 1.01,
     texto: 'Dos guitarras sobre el folklore argentino.',
   },
   {
@@ -32,7 +36,7 @@ export const discos = [
     titulo: 'Estampas argentinas',
     de: 'Cecilia Pahl con Matías Arriazu y Ernesto Snajer',
     video: 'R4vbMWaKq-k',
-    zoom: 1.66,
+    archivo: 'maxresdefault',
     texto: 'Canciones de Ginastera, López Buchardo, Guastavino y Gilardi.',
   },
 ];

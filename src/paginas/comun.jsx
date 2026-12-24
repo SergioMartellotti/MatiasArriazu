@@ -1,4 +1,4 @@
-import { miniatura } from '../datos/videos.js';
+import { miniaturaWebp } from '../datos/videos.js';
 
 export const foto = (nombre) => `${import.meta.env.BASE_URL}img/${nombre}`;
 
@@ -19,15 +19,15 @@ export const fotoWebp = (nombre) => {
   };
 };
 
-// Tapa de disco: la propia si está cargada, si no la del video del disco completo (recortada al cuadrado).
+// En los textos de datos/, lo que va *entre asteriscos* sale en cursiva: títulos de discos y de temas.
+export const conCursivas = (texto) => texto.split('*').map((parte, i) => (i % 2 ? <cite key={i}>{parte}</cite> : parte));
+
+// Tapa de disco: la propia si está cargada; si no, la del video del disco completo, recortada al cuadrado.
 export function Tapa({ disco }) {
+  const propia = disco.tapa && foto(disco.tapa.replace(/^img\//, ''));
   return (
-    <span className="tapa" style={disco.tapa ? undefined : { '--zoom': disco.zoom || 1.34 }}>
-      <img
-        src={disco.tapa ? foto(disco.tapa.replace(/^img\//, '')) : miniatura(disco.video)}
-        alt={`Tapa de ${disco.titulo}`}
-        loading="lazy"
-      />
+    <span className="tapa" style={!propia && disco.zoom ? { '--zoom': disco.zoom } : undefined}>
+      <img src={propia || miniaturaWebp(disco.video, disco.archivo)} alt={`Tapa de ${disco.titulo}`} loading="lazy" decoding="async" />
     </span>
   );
 }

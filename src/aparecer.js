@@ -1,4 +1,5 @@
 import { useLayoutEffect } from 'react';
+import { pideQuietud } from './movimiento.js';
 
 // Animación al desplazarse: los bloques de cada página suben un poco y se aclaran cuando entran
 // en pantalla. Los que entran juntos (una grilla de videos, por ejemplo) aparecen uno detrás de otro.
@@ -8,28 +9,26 @@ import { useLayoutEffect } from 'react';
 const SELECTORES = [
   '.seccion-cabeza',
   '.titulo-seccion',
-  '.seccion-bajada',
-  '.participaciones-bajada',
-  '.presentacion-foto',
   '.presentacion-texto',
-  '.pagina-inicio .lista-eventos > *',
-  '.armonia-texto',
+  '.fechas-cabeza',
+  '.lista-fechas > li',
   '.armonia-cabeza',
   '.episodios > li',
-  '.episodios-grandes > li',
   '.grilla-proyectos > li',
-  '.grilla-videos > li',
+  '.mosaico > li',
   '.grilla-discos > li',
-  '.grilla-verticales > li',
   '.discos > li',
+  '.participaciones-cabeza',
   '.participacion',
-  '.nota-libro',
+  '.nota-libro > *',
   '.proyecto',
   '.cursos > *',
-  '.bio-texto > h2',
-  '.nombres',
+  '.curso-material',
+  '.tira',
   '.bio-lateral > *',
-  '.prensa',
+  '.escenarios-cabeza',
+  '.nombres',
+  '.prensa > *',
   '.formulario',
   '.contacto-lateral',
 ].join(',');
@@ -40,7 +39,7 @@ const MAXIMO = 6; // a partir del séptimo, todos con el mismo retraso
 export function useAparecer(clave) {
   useLayoutEffect(() => {
     if (!('IntersectionObserver' in window)) return undefined;
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
+    if (pideQuietud()) return undefined;
     const principal = document.getElementById('contenido');
     if (!principal) return undefined;
 
@@ -61,7 +60,9 @@ export function useAparecer(clave) {
           .forEach((e, i) => {
             const el = e.target;
             observador.unobserve(el);
-            el.style.setProperty('--retraso', `${Math.min(i, MAXIMO) * RETRASO}ms`);
+            // Al arrastrar la barra se llega de golpe: lo que ya quedó en la mitad de arriba no espera su turno.
+            const deGolpe = e.boundingClientRect.top < window.innerHeight / 2;
+            el.style.setProperty('--retraso', `${deGolpe ? 0 : Math.min(i, MAXIMO) * RETRASO}ms`);
             el.classList.add('visible');
             const alTerminar = (ev) => {
               if (ev.target !== el || ev.propertyName !== 'opacity') return;

@@ -7,8 +7,8 @@ export const sitio = {
   // Falta: número de WhatsApp para consultas por cursos (formato internacional sin +, por ejemplo 5491112345678).
   whatsapp: '',
   redes: [
-    { id: 'youtube', nombre: 'YouTube', url: 'https://www.youtube.com/@matiasarriazu' },
-    { id: 'instagram', nombre: 'Instagram', url: 'https://www.instagram.com/matias.arriazu/' },
+    { id: 'youtube', nombre: 'YouTube', usuario: '@matiasarriazu', url: 'https://www.youtube.com/@matiasarriazu' },
+    { id: 'instagram', nombre: 'Instagram', usuario: '@matias.arriazu', url: 'https://www.instagram.com/matias.arriazu/' },
   ],
 };
 
